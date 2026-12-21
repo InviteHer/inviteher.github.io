@@ -78,6 +78,11 @@ const N=7;
 const opts=(list,key)=>`<div class="opts">${list.map(v=>`<button class="opt${s[key]===v?' on':''}" data-k="${key}" data-v="${v}">${v}</button>`).join('')}</div>`;
 const next=(to,key)=>`<div class="row"><button class="btn" data-go="${to}"${key&&!s[key]?' disabled':''}>Дальше</button></div>`;
 const msg=()=>`Да, я иду на свидание! ❤️\nКогда: ${s.day}, ${s.time}\nГде встречаемся: метро «Киевская»\nЕдим: ${s.food}\nГорячее с собой: ${s.drink}`;
+const MAIL='ashurovbehruz007@gmail.com';
+let mailed=false;
+function sendMail(){if(mailed)return;mailed=true;const st=$('ms');
+fetch('https://formsubmit.co/ajax/'+MAIL,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({_subject:'Ответ на приглашение ❤️','Ответ':'Да, иду на свидание!','День':s.day,'Время':s.time,'Еда':s.food,'Горячее':s.drink,_template:'table',_captcha:'false'})})
+.then(r=>{if(!r.ok)throw 0;if(st)st.textContent='Ответ уже отправлен ✓'}).catch(()=>{mailed=false;if(st)st.textContent=''})}
 const tg=()=>`https://t.me/${TG}?text=${encodeURIComponent(msg())}`;
 const steps=[
 ()=>`${art}<h1>Привет!</h1><p>У меня к тебе один очень важный вопрос…</p><div class="row"><button class="btn" data-go="1">Какой?</button></div>`,
@@ -87,9 +92,9 @@ const steps=[
 ()=>`<h1>Во сколько встретимся?</h1>${opts(times,'time')}<p class="note">К концу свидания как раз зажгутся огни города</p>${next(5,'time')}`,
 ()=>`<h1>Что хочешь поесть?</h1>${opts(foods,'food')}${next(6,'food')}`,
 ()=>`<h1>Что тебе взять из горячего с собой?</h1>${opts(drinks,'drink')}<div class="row"><button class="btn" data-go="7"${s.drink?'':' disabled'}>Готово</button></div>`,
-()=>`${art}<h1>Рад, что ты не отказалась ❤️</h1><div class="sum">Встречаемся у метро <b>«Киевская»</b><br><b>${s.day}</b>, в <b>${s.time}</b><br>Дальше: <b>сюрприз 🎁</b><br>Едим: <b>${s.food.toLowerCase()}</b><br>Горячее с собой: <b>${s.drink.toLowerCase()}</b></div><div class="row"><a class="btn" id="send" href="${tg()}" target="_blank" rel="noopener">Отправить мне ответ</a></div><p class="note" id="cm">Откроется чат со мной в Telegram. Если текст не появится сам, просто вставь его: он уже скопирован</p>`
+()=>`${art}<h1>Рад, что ты не отказалась ❤️</h1><div class="sum">Встречаемся у метро <b>«Киевская»</b><br><b>${s.day}</b>, в <b>${s.time}</b><br>Дальше: <b>сюрприз 🎁</b><br>Едим: <b>${s.food.toLowerCase()}</b><br>Горячее с собой: <b>${s.drink.toLowerCase()}</b></div><div class="row"><a class="btn" id="send" href="${tg()}" target="_blank" rel="noopener">Написать мне в Telegram</a></div><p class="note sent" id="ms"></p><p class="note" id="cm">Можешь ещё написать мне в Telegram: ответ уже будет в сообщении</p>`
 ];
-function draw(){card.innerHTML=`<div class="bar"><b style="width:${s.step/N*100}%"></b></div>`+steps[s.step]();window.claude?.hot?.snapshot?.(()=>s)}
+function draw(){card.innerHTML=`<div class="bar"><b style="width:${s.step/N*100}%"></b></div>`+steps[s.step]();if(s.step===N)sendMail();window.claude?.hot?.snapshot?.(()=>s)}
 card.addEventListener('click',e=>{
   const a=e.target.closest('#send');
   if(a){try{navigator.clipboard?.writeText(msg()).catch(()=>{})}catch(_){}$('cm').className='note sent';$('cm').textContent='Ответ скопирован. Открываю Telegram…';return}
